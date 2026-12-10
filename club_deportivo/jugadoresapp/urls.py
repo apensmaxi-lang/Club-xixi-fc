@@ -1,16 +1,12 @@
-from django.contrib.auth import views as auth_views
-from django.views.decorators.http import require_POST
 from django.urls import path
 
-from . import views, auth_views as club_auth
+from . import auth_views, views
 
 app_name = "jugadoresapp"
 
 urlpatterns = [
-    path("api/login/", club_auth.api_login, name="api-login"),
-    path("api/logout/", club_auth.api_logout, name="api-logout"),
-    path("login/", auth_views.LoginView.as_view(template_name="jugadoresapp/login.html", next_page="jugadoresapp:inicio"), name="login"),
-    path("logout/", require_POST(auth_views.LogoutView.as_view(next_page="jugadoresapp:login")), name="logout"),
+    path("login/", auth_views.PersistentLoginView.as_view(), name="login"),
+    path("logout/", auth_views.web_logout, name="logout"),
     path("", views.inicio, name="inicio"),
     path("jugadores/", views.lista, name="lista"),
     path("jugadores/nuevo/", views.crear, name="crear"),

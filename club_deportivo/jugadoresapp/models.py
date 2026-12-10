@@ -1,7 +1,10 @@
 from decimal import Decimal
+import uuid
 
+from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
 from django.db import models
+from django.utils import timezone
 
 solo_letras = RegexValidator(
     regex=r"^[A-Za-zÁÉÍÓÚáéíóúÑñÜü' -]+$",
@@ -44,7 +47,7 @@ class Jugador(models.Model):
     peso_kg = models.DecimalField(
         max_digits=5,
         decimal_places=1,
-        validators=[MinValueValidator(Decimal("20")), MaxValueValidator(150)],
+        validators=[MinValueValidator(Decimal("20")), MaxValueValidator(Decimal("150"))],
         verbose_name="Peso (kg)",
         help_text="Entre 20 y 150 kg (puedes usar un decimal, ej. 72.5).",
     )
@@ -61,3 +64,65 @@ class Jugador(models.Model):
     @property
     def nombre_completo(self):
         return f"{self.nombre} {self.apellido}"
+
+
+class SesionUsuario(models.Model):
+    """Registro revocable de una sesión web o de una pareja de tokens JWT."""
+
+    class Tipo(models.TextChoices):
+        WEB = "WEB", "Sesión web"
+        API = "API", "Sesión API"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    usuario = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="sesiones_xixi",
+    )
+    tipo = models.CharField(max_length=3, choices=Tipo.choices)
+    clave_sesion_web = models.CharField(max_length=40, blank=True, db_index=True)
+    access_jti = models.CharField(max_length=255, blank=True)
+    refresh_jti = models.CharField(max_length=255, blank=True)
+    user_agent = models.CharField(max_length=255, blank=True)
+    creada_en = models.DateTimeField(auto_now_add=True)
+    ultima_actividad = models.DateTimeField(auto_now=True)
+    expira_en = models.DateTimeField()
+    revocada_en = models.DateTimeField(null=True, blank=True, db_index=True)
+
+    class Meta:
+        ordering = ["-creada_en"]
+        verbose_name = "sesión de usuario"
+        verbose_name_plural = "sesiones de usuario"
+
+    @property
+    def activa(self):
+        from django.utils import timezone
+
+        return self.revocada_en is None and self.expira_en > timezone.now()
+
+    def __str__(self):
+        return f"{self.usuario} · {self.get_tipo_display()} · {self.id}"
+
+
+class IntentoLogin(models.Model):
+    """Contador de fallos por usuario e IP para limitar intentos de acceso."""
+
+    username_key = models.CharField(max_length=150)
+    ip_address = models.GenericIPAddressField()
+    intentos = models.PositiveSmallIntegerField(default=0)
+    ventana_inicio = models.DateTimeField(default=timezone.now)
+    bloqueado_hasta = models.DateTimeField(null=True, blank=True)
+    actualizado_en = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=("username_key", "ip_address"),
+                name="uniq_login_attempt_user_ip",
+            )
+        ]
+        verbose_name = "intento de inicio de sesión"
+        verbose_name_plural = "intentos de inicio de sesión"
+
+    def __str__(self):
+        return f"{self.username_key} · {self.ip_address} · {self.intentos}"
