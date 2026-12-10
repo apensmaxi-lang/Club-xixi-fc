@@ -1,0 +1,85 @@
+Running your collection...
+postman
+
+Xixi FC - EVA04 JWT y API
+
+Folder Autenticación JWT
+Sub-folder Login - obtener access y refresh
+
+  POST http://127.0.0.1:8001/api/login/ [200 OK, 929 B, 660 ms]
+  Pass  Login correcto
+  Pass  Entrega access y refresh
+
+Sub-folder Refresh - rotar tokens
+
+  POST http://127.0.0.1:8001/api/refresh/ [200 OK, 929 B, 169 ms]
+  Pass  Refresh correcto
+
+Folder Jugadores CRUD (requiere access)
+Sub-folder GET - listar jugadores
+
+  GET http://127.0.0.1:8001/api/jugadores/ [200 OK, 331 B, 50 ms]
+  Pass  Lista en JSON
+
+Sub-folder POST - crear jugador demo
+
+  POST http://127.0.0.1:8001/api/jugadores/ [201 Created, 516 B, 58 ms]
+  Pass  Creado con 201
+
+Sub-folder GET - consultar jugador por ID
+
+  GET http://127.0.0.1:8001/api/jugadores/4/ [200 OK, 489 B, 59 ms]
+  Pass  Detalle encontrado
+
+Sub-folder PUT - actualizar jugador
+
+  PUT http://127.0.0.1:8001/api/jugadores/4/ [200 OK, 489 B, 52 ms]
+  Pass  Actualizado con 200
+  Pass  Edad modificada
+
+Sub-folder DELETE - eliminar jugador
+
+  DELETE http://127.0.0.1:8001/api/jugadores/4/ [204 No Content, 312 B, 50 ms]
+  Pass  Eliminado con 204
+
+Folder Errores esperados
+Sub-folder GET - sin access token (401)
+
+  GET http://127.0.0.1:8001/api/jugadores/ [401 Unauthorized, 443 B, 3 ms]
+  Pass  Sin token responde 401
+
+Sub-folder GET - ID inexistente (404)
+
+  GET http://127.0.0.1:8001/api/jugadores/999999/ [404 Not Found, 392 B, 34 ms]
+  Pass  ID desconocido responde 404
+
+Sub-folder POST - datos inválidos (400)
+
+  POST http://127.0.0.1:8001/api/jugadores/ [400 Bad Request, 918 B, 33 ms]
+  Pass  Validación responde 400
+
+Folder Cierre de sesión
+Sub-folder Logout - revocar sesión API
+
+  POST http://127.0.0.1:8001/api/logout/ [204 No Content, 294 B, 66 ms]
+  Pass  Logout revoca la sesión
+
+------------------------------------------------------------------------
+|                         |             executed |              failed |
+--------------------------+----------------------+----------------------
+|              iterations |                    1 |                   0 |
+--------------------------+----------------------+----------------------
+|                requests |                   11 |                   0 |
+--------------------------+----------------------+----------------------
+|            test-scripts |                   11 |                   0 |
+--------------------------+----------------------+----------------------
+|      prerequest-scripts |                    0 |                   0 |
+--------------------------+----------------------+----------------------
+|              assertions |                   13 |                   0 |
+------------------------------------------------------------------------
+| total run duration: 2.1 s                                            |
+------------------------------------------------------------------------
+| total data received: 2.31 KB (approx)                                |
+------------------------------------------------------------------------
+| average response time: 112 ms [min: 3 ms, max: 660 ms, s.d.: 177 ms] |
+------------------------------------------------------------------------
